@@ -30,7 +30,7 @@ def get_data(url, params):
         response = requests.get(url, params=params, timeout=15)
         response.raise_for_status()          # turns 404, 500 ... into an error
         return response.json()
-    except requests.RequestException as error:
+    except (requests.RequestException, ValueError) as error:
         print("Could not get the data:", error)
         return None
 

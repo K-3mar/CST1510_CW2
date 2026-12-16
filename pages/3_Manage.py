@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from app_model.db import connect_database
-from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
+from app_model.records import add_record, check_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
 
 st.set_page_config(page_title="Manage", layout="wide")
@@ -26,22 +26,29 @@ with add_tab:
         values = {}
         for column in columns:
             if is_number[column]:
-                values[column] = st.number_input(column, value=0.0)
+                values[column] = st.number_input(column, min_value=0, step=1)
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn, values)
-            st.success("Row added.")
+            problem = check_record(values)
+            if problem:
+                st.error(problem)
+            else:
+                add_record(conn, values)
+                st.success("Row added.")
 
 with edit_tab:
     row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
     column = st.selectbox("Column to change", columns, key="edit_col")
     if is_number[column]:
-        new_value = st.number_input("New value", value=0.0, key="edit_number")
+        new_value = st.number_input("New value", min_value=0, step=1, key="edit_number")
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
+        problem = check_record({column: new_value})
+        if problem:
+            st.error(problem)
+        elif update_record(conn, int(row_id), column, new_value):
             st.success("Updated.")
         else:
             st.error("No row has that id.")

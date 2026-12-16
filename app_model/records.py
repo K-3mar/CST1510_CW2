@@ -24,8 +24,27 @@ def get_columns(conn):
     return [column[0] for column in cur.description]
 
 
+def has_records_table(conn):
+    """True if the records table exists."""
+    cur = conn.cursor()
+    cur.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", (TABLE,))
+    return cur.fetchone() is not None
+
+
+def check_record(values):
+    """Return an error message for bad input, or None if the values are fine."""
+    for column, value in values.items():
+        if isinstance(value, str) and value.strip() == "":
+            return f"{column} cannot be empty."
+        if isinstance(value, (int, float)) and value < 0:
+            return f"{column} cannot be negative."
+    return None
+
+
 def get_all_records(conn):
     """Every row, as a table, with a row_id column at the front."""
+    if not has_records_table(conn):
+        return pd.DataFrame()          # an empty table: the pages show a message
     return pd.read_sql(f"SELECT rowid AS row_id, * FROM {TABLE}", conn)
 
 
@@ -74,3 +93,25 @@ def delete_record(conn, row_id):
     cur.execute(f"DELETE FROM {TABLE} WHERE rowid = ?", (row_id,))
     conn.commit()
     return cur.rowcount
+
+
+class CountryStats:
+    """Holds a copy of the records table and answers questions about it."""
+
+    def __init__(self, df):
+        self.df = df.copy()
+        population = self.df["population"].where(self.df["population"] > 0)   # avoid dividing by 0
+        cases = self.df["cases"].where(self.df["cases"] > 0)
+        self.df["cases_per_million"] = (self.df["cases"] / population * 1_000_000).round(1)
+        self.df["death_rate_percent"] = (self.df["deaths"] / cases * 100).round(2)
+
+    def total(self, column):
+        return int(self.df[column].sum())
+
+    def top(self, column, n=10):
+        """The n countries with the largest value."""
+        return self.df.nlargest(n, column)[["country", column]]
+
+    def compare(self, countries):
+        """Only the chosen countries, one row each."""
+        return self.df[self.df["country"].isin(countries)].drop(columns="row_id", errors="ignore")

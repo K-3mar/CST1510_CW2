@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import streamlit as st
 
 from app_model.db import connect_database
+from app_model.records import has_records_table, load_csv
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -10,8 +13,11 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+if not has_records_table(conn):          # first run, e.g. on Streamlit Cloud
+    load_csv(conn, Path(__file__).parent / "DATA" / "raw.csv")
 
-st.title("CST1510 Data App")
+st.title("COVID-19 Cases per Country")
+st.caption("Explore, compare and manage country statistics from disease.sh.")
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")
