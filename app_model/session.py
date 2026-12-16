@@ -22,9 +22,8 @@ def log_out():
 
 
 def require_login():
-    """Put this at the top of every page that needs a login. Logged out? The page stops here."""
+    """Put this at the top of every page that needs a login. Logged out? Back to the login page."""
     init_session()
     if not st.session_state["logged_in"]:
-        st.warning("Please log in first: go to the Home page.")
+        st.switch_page("main.py")          # e.g. after refreshing the browser, when the login is forgotten
         st.stop()
-    st.sidebar.write(f"Logged in as **{st.session_state['username']}**")

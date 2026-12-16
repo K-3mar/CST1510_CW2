@@ -1,6 +1,14 @@
 [theme]
-base = "light"
-primaryColor = "#2F6F8F"
-backgroundColor = "#F7F9FA"
-secondaryBackgroundColor = "#E8EFF2"
-textColor = "#1F2D36"
+base = "dark"
+primaryColor = "#E8A24A"
+backgroundColor = "#14120F"
+secondaryBackgroundColor = "#1D1A16"
+textColor = "#EFE9E1"
+borderColor = "#332E28"
+dataframeBorderColor = "#332E28"
+dataframeHeaderBackgroundColor = "#262119"
+baseRadius = "0.75rem"
+paddingTop = "1rem"
+metricValueFontSize = "1.7rem"
+headingFontSizes = ["2.2rem", "1.6rem", "1.25rem"]
+chartCategoricalColors = ["#E8A24A", "#7FB8A4", "#D9785B", "#B59BD1", "#C9C27A"]

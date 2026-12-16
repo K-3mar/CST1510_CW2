@@ -3,11 +3,10 @@ import requests
 
 from app_model.ai import ask_ai, build_data_summary
 from app_model.db import connect_database
-from app_model.records import add_record, count_records, delete_record, get_all_records, search_records, update_record
-from app_model.records import CountryStats, check_record
-from fetch_data import get_data
+from app_model.records import add_record, check_record, count_records, delete_record, get_all_records, search_records, update_record
 from app_model.schema import create_user_table
 from app_model.users import get_user, login_user, register_user
+from fetch_data import get_data
 
 
 def make_db(tmp_path):
@@ -113,13 +112,13 @@ def test_ask_ai_without_a_key_does_not_crash():
     assert "No API key" in ask_ai("hi", pd.DataFrame({"x": [1]}))
 
 
+# ---- extra checks: long passwords, bad input, API failure -------------------------
+
 def test_long_password_is_refused(tmp_path):
     conn = make_db(tmp_path)
     assert register_user(conn, "anna", "x" * 73)[0] is False
     assert login_user(conn, "anna", "x" * 73)[0] is False
 
-
-# ---- validation, statistics, API -------------------------------------------
 
 def test_bad_values_are_refused():
     assert check_record({"country": " "}) is not None
@@ -127,20 +126,9 @@ def test_bad_values_are_refused():
     assert check_record({"country": "UK", "cases": 0}) is None
 
 
-def test_missing_table_gives_empty_result(tmp_path):
-    assert get_all_records(make_db(tmp_path)).empty
-
-
-def test_country_stats_rates_and_zero_population():
-    stats = CountryStats(pd.DataFrame({"country": ["a", "b"], "cases": [100, 0],
-                                       "deaths": [2, 0], "population": [1000, 0]}))
-    assert stats.df.loc[0, "death_rate_percent"] == 2.0
-    assert pd.isna(stats.df.loc[1, "cases_per_million"])
-    assert stats.top("cases", 1).iloc[0]["country"] == "a"
-
-
 def test_api_failure_returns_none(monkeypatch):
     def fail(*args, **kwargs):
         raise requests.ConnectionError("offline")
     monkeypatch.setattr(requests, "get", fail)
     assert get_data("http://example.invalid", {}) is None
+

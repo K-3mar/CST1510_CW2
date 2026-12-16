@@ -112,6 +112,12 @@ class CountryStats:
         """The n countries with the largest value."""
         return self.df.nlargest(n, column)[["country", column]]
 
+    def rank(self, country, column):
+        """1 = the biggest value in this column. Returns None if the country has no value."""
+        ranks = self.df[column].rank(ascending=False, method="min")
+        rank = ranks[self.df["country"] == country].iloc[0]
+        return None if pd.isna(rank) else int(rank)
+
     def compare(self, countries):
         """Only the chosen countries, one row each."""
         return self.df[self.df["country"].isin(countries)].drop(columns="row_id", errors="ignore")
