@@ -144,7 +144,7 @@ CST1510_CW2/
 
 Run this from the project folder:
 
-```bash
+```powershell
 python -m pytest
 ```
 
