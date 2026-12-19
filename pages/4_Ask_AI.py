@@ -29,8 +29,8 @@ if not api_key:
     st.info(
         "This page needs an API key.\n\n"
         "1. Get a free key at console.groq.com (or use an OpenAI key).\n"
-        "2. Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`.\n"
-        "3. Paste your key in it, then restart the app."
+        "2. Create `.streamlit/secrets.toml` in your project folder.\n"
+        "3. Add AI_API_KEY = \"your-key-here\" to the file, then restart the app."
     )
     st.stop()
 
